@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Marius Hills Ay Üssü — Simülasyon</title>
+  <meta name="claude:search" content="Tarayıcıda çalışan 3D Ay üssü simülasyonu: Marius Hills çukurunun içine kurulmuş dört katlı bir üs. Kullanıcı kamerayı döndürür, modüllere tıklar, zamanı hızlandırır ve enerji, batarya, oksijen panelini ve uyarıları izler. Siyah uzay, gri regolit, sağda koyu bir kontrol paneli. Ay kolonisi, uzay habitatı, hackathon projesi.">
+
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <canvas id="view"></canvas>
+
+  <div id="loading">
+    <p>Ay üssü yükleniyor…</p>
+    <p class="small" id="load-error" hidden>Three.js yüklenemedi. <code>vendor/three.module.js</code> dosyasını ekleyin ya da internete bağlanın (README.md).</p>
+  </div>
+
+  <header id="topbar">
+    <div class="brand">
+      <strong>Marius Hills Ay Üssü</strong>
+      <span class="small">14,09° K · 303,23° D · Oceanus Procellarum</span>
+    </div>
+    <nav class="views">
+      <button data-view="yuzey">Yüzey</button>
+      <button data-view="agiz">Çukur ağzı</button>
+      <button data-view="us">Üs (içeri)</button>
+      <button data-view="kesit">Kesit</button>
+      <button data-view="reaktor" id="view-reactor" hidden>Reaktör</button>
+      <label class="chk"><input type="checkbox" id="cut"> Kesit görünümü</label>
+      <label class="chk"><input type="checkbox" id="labels" checked> Etiketler</label>
+    </nav>
+  </header>
+
+  <aside id="panel">
+    <section>
+      <h2>Zaman</h2>
+      <p id="d-time"></p>
+      <p><span id="d-phase" class="phase"></span> <span class="small" id="d-switch"></span></p>
+      <p class="row"><span>Güneş yüksekliği</span><b id="d-sun"></b></p>
+      <div class="speed">
+        <button id="pause">❚❚ Duraklat</button>
+        <button data-speed="1">1 sa/sn</button>
+        <button data-speed="12" class="on">12 sa/sn</button>
+        <button data-speed="48">2 gün/sn</button>
+      </div>
+    </section>
+
+    <section>
+      <h2>Enerji</h2>
+      <label class="field">Gece enerjisi
+        <select id="energy-opt"></select>
+      </label>
+      <p class="small" id="energy-note"></p>
+      <label class="field">Güneş tarlası <b id="d-solarpeak"></b>
+        <input type="range" id="solar-peak" min="60" max="240" step="10">
+      </label>
+      <p class="row"><span>Güneş üretimi</span><b id="d-solar"></b></p>
+      <p class="row" id="row-reactor"><span>Reaktör</span><b id="d-reactor"></b></p>
+      <p class="row"><span>Tüketim</span><b id="d-load"></b></p>
+      <p class="row"><span id="d-storename">Depo</span><b id="d-bat"></b></p>
+      <div class="bar"><div id="b-bat" class="fill"></div></div>
+      <p class="row"><span>Depolama kütlesi</span><b id="d-mass"></b></p>
+      <label class="chk"><input type="checkbox" id="eco"> Gece tasarruf modu</label>
+    </section>
+
+    <section>
+      <h2>Karşılaştırma · 1 yıl</h2>
+      <p class="small">Şu anki güneş tarlası ve tasarruf ayarıyla her seçenek 365 gün denenir.</p>
+      <table id="compare">
+        <thead><tr><th>Seçenek</th><th>Kesinti</th><th>En düşük</th><th>Kütle</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2>Yaşam destek</h2>
+      <p class="row"><span>Oksijen deposu</span><b id="d-o2"></b></p>
+      <div class="bar"><div id="b-o2" class="fill"></div></div>
+      <p class="row"><span>O₂ dengesi</span><b id="d-o2bal"></b></p>
+      <p class="row"><span>Çukur içi sıcaklık</span><b id="d-tin"></b></p>
+      <p class="row"><span>Yüzey sıcaklığı</span><b id="d-tout"></b></p>
+    </section>
+
+    <section>
+      <h2>Uyarılar</h2>
+      <ul id="alerts"></ul>
+    </section>
+
+    <section>
+      <h2>Yer çekimi</h2>
+      <p class="small" id="jump-note"></p>
+      <button id="jump">Astronotu zıplat (boşluk)</button>
+    </section>
+  </aside>
+
+  <div id="labels-layer"></div>
+
+  <div id="info" hidden>
+    <b id="i-name"></b>
+    <span class="small" id="i-kat"></span>
+    <p id="i-role"></p>
+    <p class="small" id="i-power"></p>
+  </div>
+
+  <footer id="credit" class="small">
+    Veriler: NASA LRO (LROC, Diviner, LOLA), GRAIL · JAXA SELENE — ayrıntı: docs/veri-belgesi.md
+  </footer>
+
+  <script>
+    // Three.js 15 sn içinde yüklenmezse yardım mesajını göster
+    setTimeout(() => {
+      if (!document.getElementById('loading').hidden) document.getElementById('load-error').hidden = false;
+    }, 15000);
+  </script>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
