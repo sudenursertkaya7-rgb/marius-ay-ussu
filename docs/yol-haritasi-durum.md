@@ -20,7 +20,7 @@ Her fazın **"Bitti sayılır"** maddeleri tek tek işaretlendi. ✅ tamam · �
 
 ## Faz 3 · Varlıklar: 🟡
 - ✅ 24 yapı + 4 astronot + güneş tarlası için promptlar ve üretim betiği hazır; GLB gelince oyunda otomatik yer alır
-- ❌ Modeller üretilmedi (Tripo kredisi ve girişi takımda) · ❌ İnceleme sayfası
+- ❌ Modeller üretilmedi (Tripo kredisi ve girişi takımda) · ✅ İnceleme sayfası (`inceleme.html`: döndür, yakınlaş, tel kafes, Tripo/basit durumu)
 
 ## Faz 4 · Çekirdek: ✅ (ilk sürüm)
 - ✅ Yerleşim değişince sayılar değişiyor · ✅ Bağlantısız modül gri ve çalışmıyor
@@ -32,11 +32,11 @@ Her fazın **"Bitti sayılır"** maddeleri tek tek işaretlendi. ✅ tamam · �
 - ✅ Yaşam / Enerji / Görev grupları, çubuk + sayı + günlük ±, %20 altı yanıp söner
 - ✅ "Mürettebat: 4 · Gün X/10", Günü bitir, inşaat kuyruğu, olay şeridi, NASA/Oyun rozetleri
 - ✅ Yerleştirmeden önce yeşil/kırmızı kare ve +/− önizleme; sağ tık ile vazgeçme
-- ❌ Kaynak satırına tıklayınca üretim/tüketim kırılımı · ❌ Açılış ekranı / yol gösterme
+- ✅ Kaynak satırına tıklayınca üretim/tüketim dökümü · ✅ Açılış ekranı (hikâye + nasıl oynanır, "?" ile yeniden) · ✅ "Sıradaki adım" ipucu
 
 ## Faz 6 · Test ve cila: 🟡
 - ✅ Otomatik tarayıcı testi: tüm görünümler, gece/gündüz, üç enerji seçeneği hatasız
-- ❌ Takım dışından 2 kişi · ❌ Telefonda deneme notu · ❌ Test notları belgesi
+- ❌ Takım dışından 2 kişi · ✅ Telefon düzeni (alt sekmeler, dokunmatikte iki dokunuşla kurma; 390 px'te test edildi) · ❌ Test notları belgesi
 
 ## Faz 7 · Yayın ve sunum: 🟡
 - 🟡 Herkesin açabileceği bağlantı: GitHub deposu + Pages (yükleme aşamasında)
