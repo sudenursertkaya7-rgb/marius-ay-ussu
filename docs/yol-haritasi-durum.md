@@ -1,38 +1,38 @@
 # Yol Haritası Durumu: Marius Hills Ay Üssü
 
-Kaynak: [EarthBase Hackathon · Yol haritası](https://earthbasespace.github.io/hackathon/yol-haritasi.html) (8 faz). Durum: 18 Aralık 2026.
+Kaynak: [EarthBase Hackathon · Yol haritası](https://earthbasespace.github.io/hackathon/yol-haritasi.html) (8 faz). Durum: 18 Aralık 2026 (akşam). Son teslim: 26 Aralık 07.00.
 Her fazın **"Bitti sayılır"** maddeleri tek tek işaretlendi. ✅ tamam · 🟡 kısmen · ❌ yok.
 
-> **Önemli fark:** Yarışmanın beklediği oyun yapısı şu: oyuncu **24 yapıyı (zorunlu seviye) bir ızgaraya yerleştirir**; koridora bağlı olmayan modül çalışmaz, komşuluk ve mesafe verimi etkiler; oksijen, su, gıda ve enerji **her gün** yeniden hesaplanır; başarı yüzdesi ve kazanma/kaybetme vardır; sayılarda "NASA" / "Oyun" rozeti bulunur.
-> Bizim projemiz şu an **sabit yerleşimli bir üs simülasyonu**: 15 modül, enerji ve oksijen hesabı, gece enerjisi karşılaştırması. Izgaraya yerleştirme, 24 yapı, su/gıda, bağlantı/komşuluk kuralları ve başarı yüzdesi **yok**. Faz 3 ve Faz 4 bu yüzden açık.
+> **18 Aralık akşamı güncellemesi:** Oyun modu yazıldı (ızgaraya yerleştirme, 24 yapı, bağlanma, komşuluk, mesafe, günlük kaynaklar, olaylar, başarı yüzdesi). Faz 2 kararları verildi. Kalan büyük iş Faz 3 (Tripo modelleri) ve Faz 6–7.
 
 ## Faz 0 · Kurulum: 🟡
-- ✅ Boş sahne tarayıcıda açılıyor (sahne dolu, çalışıyor)
-- ❌ Tripo bağlantısı ve kredi bakiyesi (kullanılmadı; modeller kodla çizildi)
-- ❌ Kit dosyaları klasörde · ❌ `CLAUDE.md` · ❌ `devir-notu.md`
-- ✅ `karar-gunlugu.md` var (docs/)
+- ✅ Sahne tarayıcıda açılıyor · ✅ `CLAUDE.md` · ✅ `devir-notu.md` · ✅ `karar-gunlugu.md`
+- ❌ Tripo girişi ve bakiye (takımın bilgisayarında: `npx -y tripo-cli login --region ov`)
+- ❌ Kit dosyaları klasörde (yarışma kitinin 5 dosyası)
 
 ## Faz 1 · Anlama ve araştırma: ✅
 - ✅ Araştırma özeti (veri belgesi) · ✅ En az 3 kaynak (LROC, Diviner, SELENE, GRAIL, BVAD, FSP, RFC…)
 - ✅ Bölge seçildi: Ay, Marius Hills çukuru · ✅ Kararlar günlükte · ✅ Sayılar `js/config.js`'te kaynaklı
 
-## Faz 2 · Planlama: 🟡
-- 🟡 Kural tablosu: enerji/oksijen kuralları var; **yapı listesi (24), açılma günü, inşaat kapasitesi, bağlanma/komşuluk/mesafe tablosu, başarı formülü, kaybetme koşulu, simülasyon süresi (10/14 gün), moral kuralı yok**
-- ✅ Ekran taslağı (tek panel) · ✅ Kararlar günlükte · 🟡 Açık sorular günlükte listeli
+## Faz 2 · Planlama: ✅
+- ✅ Kural tablosu ve ekran taslağı (`docs/faz2-karar-kartlari.md`) · ✅ Kararlar günlükte · ✅ Açık sorular listeli
+- 🟡 Takım onayı: kartları takımla gözden geçirin
 
-## Faz 3 · Varlıklar: ❌
-- ❌ 24 yapı model olarak üretilmedi (şu an 15 modül, basit geometri)
-- ❌ Mürettebat modelleri (6) · ❌ Model kaydı / harcanan kredi · ❌ İnceleme sayfası
-- ✅ Modüller 3D olarak sahnede görünüyor
+## Faz 3 · Varlıklar: 🟡
+- ✅ 24 yapı + 4 astronot + güneş tarlası için promptlar ve üretim betiği hazır; GLB gelince oyunda otomatik yer alır
+- ❌ Modeller üretilmedi (Tripo kredisi ve girişi takımda) · ❌ İnceleme sayfası
 
-## Faz 4 · Çekirdek: ❌
-- ❌ Yerleşim değişince sayılar değişmiyor (yerleşim sabit) · ❌ Bağlantısız modül gri değil
-- ❌ Kazanma/kaybetme yok · ❌ Olaylar ön uyarıyla gelmiyor (yalnızca gece uyarısı var)
-- ❌ 24 yapının seçilen sürede sığması · 🟡 Koridorlar modüllere bağlı (görsel) · ❌ Komşuluk/mesafe etkisi
+## Faz 4 · Çekirdek: ✅ (ilk sürüm)
+- ✅ Yerleşim değişince sayılar değişiyor · ✅ Bağlantısız modül gri ve çalışmıyor
+- ✅ 10 günde kazanma / kaybetme · ✅ Olaylar geri sayımla geliyor
+- ✅ 24 yapı 10 güne sığıyor (yapım toplamı 382 saat, kapasite 480 saat) · ✅ Koridor kolları komşu modüllere uzanıyor · ✅ Komşuluk ve mesafe verimi etkiliyor
+- 🟡 Denge: takım oynayıp ayarlamalı (`js/game/data.js`)
 
-## Faz 5 · Arayüz: 🟡
-- ✅ Tek ekran panel, renkli barlar, uyarılar · 🟡 Kaynak adları `config.js`'te var ama ekranda NASA/Oyun rozeti yok
-- ❌ Su ve gıda göstergesi · ❌ Başarı yüzdesi · ❌ "Mürettebat: N · Gün X/Y" ve "Günü bitir"
+## Faz 5 · Arayüz: ✅ (ilk sürüm)
+- ✅ Yaşam / Enerji / Görev grupları, çubuk + sayı + günlük ±, %20 altı yanıp söner
+- ✅ "Mürettebat: 4 · Gün X/10", Günü bitir, inşaat kuyruğu, olay şeridi, NASA/Oyun rozetleri
+- ✅ Yerleştirmeden önce yeşil/kırmızı kare ve +/− önizleme; sağ tık ile vazgeçme
+- ❌ Kaynak satırına tıklayınca üretim/tüketim kırılımı · ❌ Açılış ekranı / yol gösterme
 
 ## Faz 6 · Test ve cila: 🟡
 - ✅ Otomatik tarayıcı testi: tüm görünümler, gece/gündüz, üç enerji seçeneği hatasız

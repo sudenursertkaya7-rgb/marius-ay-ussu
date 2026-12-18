@@ -18,6 +18,8 @@
 | Li-iyon batarya | Gece depolama kütlesi | 125–150 Wh/kg (modül) | JPL, Brandon vd., Space Power Workshop 2026 |
 | Rejeneratif yakıt hücresi | Verim ve kütle | ~%39 gidiş-dönüş (Ay ekvatoru, 25 kW); Li-iyonun 2–3,4 katı enerji/kütle hedefi | NASA/TM-20210014627; NASA GCD RFC yıllık değerlendirme 2023 |
 | Fisyon reaktörü | Sabit güç, kütle | ≥ 40 kWe, < 6 t, 10 yıl (yeni hedef LR-1: 100 kWe, 2030) | NASA Fission Surface Power projesi; NASA–DOE, Ocak 2026 |
+| Mürettebat ihtiyacı (oyun) | O₂, su, gıda | 0,84 · 2,5 · 1,8 kg/kişi/gün | NASA BVAD Rev2 (2022); Ewert & Jugg 2019; NASA ASCEND 2023 |
+| Su geri kazanımı (oyun) | Su geri kazanım yapısı | %98 | NASA ISS ECLSS (2023) |
 | Arazi yüksekliği | Çevre arazi | Plato, ovadan 100–200 m yüksek | NASA LRO LOLA |
 
 **Takım varsayımları** (ayrıntı: karar günlüğü): 6 kişilik ekip; 120 kW güneş tarlası; Li-iyon 12 MWh / RFC 18 MWh / fisyon tampon bataryası 0,5 MWh; RFC için 350 Wh/kg; modül güç tüketimleri; çıkıntı altı boşluğun 45 m yarıçapı; tünel uzunluğu 60 m.
