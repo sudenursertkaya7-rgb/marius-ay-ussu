@@ -209,6 +209,24 @@ export function evaluate(s, opts = {}) {
   const gida = sum('gida') - N * NEED.gida.value * (has('mutfak') ? 1 : 1.15);
   const bilim = working.reduce((a, it) => a + (BY_ID[it.id].bilim || 0) * eff[it.uid].e, 0);
 
+  // Döküm: her kaynağın kalem kalem üretim ve tüketimi (göstergeye tıklayınca)
+  const br = { o2: [], su: [], gida: [], guc: [] };
+  const named = (it) => BY_ID[it.id].ad + (it.layer === 'cukur' ? ' (çukur)' : '');
+  for (const it of working) {
+    const st = BY_ID[it.id];
+    for (const [k, v] of Object.entries(st.uretim || {})) br[k].push({ ad: named(it), v: v * eff[it.uid].e * powerF });
+    if (st.guc > 0) br.guc.push({ ad: named(it), v: st.guc });
+    if (st.gunesKW) br.guc.push({ ad: named(it) + (isNight ? ' · gece' : ''), v: isNight ? 0 : st.gunesKW });
+    if (st.guc < 0) br.guc.push({ ad: named(it), v: st.guc * (it.layer === 'cukur' && st.basincli ? 0.8 : 1) });
+  }
+  br.o2.push({ ad: `Mürettebat (${N} kişi)`, v: -N * NEED.o2.value });
+  br.su.push({ ad: `Mürettebat (${N} kişi)`, v: -N * NEED.su.value });
+  const seraN = working.filter(i => i.id === 'sera').length;
+  if (seraN) br.su.push({ ad: `Sera sulama (${seraN})`, v: -0.5 * seraN });
+  if (recov) br.su.push({ ad: `Su geri kazanım (%${Math.round(recov * 100)})`, v: waterUse * recov });
+  br.gida.push({ ad: `Mürettebat (${N} kişi)`, v: -N * NEED.gida.value });
+  if (!has('mutfak')) br.gida.push({ ad: 'İsraf (mutfak yok)', v: -N * NEED.gida.value * 0.15 });
+
   // Moral: uyku yeri, hijyen; reaktör yaşam alanına yakınsa düşer
   const capacity = working.filter(i => i.id === 'uyku').length * BY_ID.uyku.kapasite;
   const shaftCell = { layer: 'yuzey', ...SHAFT.yuzey };   // asansör girişi yaşam alanı sayılır
@@ -217,7 +235,7 @@ export function evaluate(s, opts = {}) {
   let dMorale = (capacity >= N ? 3 : -5) + (has('hijyen') ? 2 : -3) + (reactorNear ? -5 : 0);
 
   return { day, active, working, status, eff, conn, pw, isNight, prod, load, coolCap, overheat, cap, netKWh, battAfter, blackout,
-    rates: { o2, su, gida }, recov, bilim, capacity, reactorNear, dMorale };
+    rates: { o2, su, gida }, recov, bilim, capacity, reactorNear, dMorale, br };
 }
 function isOpenSky(it) { return cellKind(it.layer, it.c, it.r) === 'acik'; }
 
@@ -244,6 +262,27 @@ export function score(s, ev = evaluate(s)) {
 export function stockCap(s, ev) {
   const n = id => ev.working.filter(i => i.id === id).length;
   return { o2: 200, su: 120 + 200 * n('sivi'), gida: 80 + 150 * n('kargo') };
+}
+
+// ---------- Mevcut hedef: oyuncuya sıradaki mantıklı adım
+export function nextHint(s, ev) {
+  const any = id => s.items.some(i => i.id === id && !i.removed);
+  const work = id => ev.working.some(i => i.id === id);
+  if (s.over) return '';
+  if (!any('koridor') && !any('havakilidi')) return 'Üs (içeri) görünümüne geç. Çukur tabanında asansörün (mavi kare) yanına bir Koridor kur: basınçlı modüller ona bağlanır.';
+  if (!any('yasam')) return 'Koridora bitişik bir Yaşam desteği kur: oksijen üretir.';
+  if (!any('uyku')) return 'Uyku alanı kur (her biri 2 kişi). Mor kareler güneş patlamasında korunaklıdır.';
+  if (!any('reaktor')) return 'Yüzeye bir Reaktör kur: asansör girişinden en az 3 kare uzakta olmalı.';
+  if (work('reaktor') && !ev.pw.shaftPowered) return 'Asansör girişi güç menzili dışında: reaktörle arasına Elektrik rölesi kur (2. gün açılır).';
+  if (ev.capacity < GAME.crew && any('uyku') && s.items.filter(i => i.id === 'uyku' && !i.removed).length * 2 < GAME.crew) return `4 kişi için ${Math.ceil(GAME.crew / 2)} uyku alanı gerekir.`;
+  if (!any('sugeri') && s.day >= 2) return 'Su hızla azalıyor: Su geri kazanım kur (%98 geri kazanım).';
+  if (!any('mutfak') && s.day >= 2) return 'Mutfak kur: gıda israfını %15 azaltır.';
+  if (!any('sera') && s.day >= 3) return 'Sera kur: gıda üretir. Çukurun açık kısmında gündüz daha verimli.';
+  if (!any('siginak') && s.day >= 3 && !EVENTS.some(e => e.id === 'patlama' && e.gun < s.day)) return '7. gün güneş patlaması var: Radyasyon sığınağı kur ya da uyku alanlarını mor karelere taşı.';
+  if (ev.overheat) return 'Soğutma yetersiz: yüzeye Soğutma kur (her biri 40 kW).';
+  const missing = REQUIRED.filter(id => !any(id));
+  if (missing.length) return `Kalan zorunlu yapılar (${missing.length}): ${missing.slice(0, 4).map(id => BY_ID[id].ad).join(', ')}${missing.length > 4 ? '…' : ''}`;
+  return '24 yapının hepsi kurulu. Kaynakları dengede tut, günleri bitir.';
 }
 
 // ---------- Olaylar: bugün olan ve yaklaşanlar

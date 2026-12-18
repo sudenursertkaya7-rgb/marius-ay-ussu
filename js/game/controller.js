@@ -55,11 +55,27 @@ export class GameController {
       const b = e.target.closest('[data-yapi]');
       if (!b || b.disabled) return;
       this.selected = this.selected === b.dataset.yapi ? null : b.dataset.yapi;
+      if (this.selected && document.body.classList.contains('sheet-palette')) { document.body.classList.remove('sheet-palette'); document.querySelectorAll('[data-sheet]').forEach(x => x.classList.remove('on')); }
       this.selItem = null; renderItemCard(this.s, this.ev, null);
       if (!this.selected) this.view.clearGhost();
       renderPalette(this.s, this.selected);
     });
     $('end-day').addEventListener('click', () => this.nextDay());
+    // Kaynak satırına tıklayınca döküm
+    document.querySelectorAll('[data-br]').forEach(r => r.addEventListener('click', () => { const ul = $(`g-${r.dataset.br}-br`); ul.hidden = !ul.hidden; }));
+    // Açılış ekranı: ilk ziyarette ve "?" düğmesiyle
+    const intro = $('intro');
+    let seen = false; try { seen = localStorage.getItem('marius-intro-v1') === '1'; } catch (e) { /* */ }
+    if (!seen) intro.hidden = false;
+    $('intro-start').addEventListener('click', () => { intro.hidden = true; try { localStorage.setItem('marius-intro-v1', '1'); } catch (e) { /* */ } });
+    $('help').addEventListener('click', () => { intro.hidden = false; });
+    // Telefon: alt sekmeler menüyü ve durumu açıp kapar
+    document.querySelectorAll('[data-sheet]').forEach(b => b.addEventListener('click', () => {
+      const k = `sheet-${b.dataset.sheet}`, on = !document.body.classList.contains(k);
+      document.body.classList.remove('sheet-palette', 'sheet-panel');
+      document.body.classList.toggle(k, on);
+      document.querySelectorAll('[data-sheet]').forEach(x => x.classList.toggle('on', on && x === b));
+    }));
     $('restart').addEventListener('click', () => { try { localStorage.removeItem('marius-oyun'); } catch (e) { /* */ } this.view.meshes.forEach(m => this.view.root.remove(m.obj)); this.view.meshes.clear(); this.reset(); });
     $('info').addEventListener('click', e => {
       const b = e.target.closest('[data-act]');
@@ -80,7 +96,7 @@ export class GameController {
     });
   }
 
-  cancel() { this.selected = null; this.view.clearGhost(); this.view.showCursor(null); renderPreview(null); renderPalette(this.s, null); }
+  cancel() { this.touchKey = null; this.selected = null; this.view.clearGhost(); this.view.showCursor(null); renderPreview(null); renderPalette(this.s, null); }
 
   cellFromEvent(e) {
     const r = this.canvas.getBoundingClientRect();
@@ -105,6 +121,12 @@ export class GameController {
     if (!this.active || e.button !== 0) return;
     if (!this.downAt || Math.hypot(e.clientX - this.downAt[0], e.clientY - this.downAt[1]) > 4) return;
     const cell = this.cellFromEvent(e);
+    if (this.selected && cell && e.pointerType === 'touch') {
+      // Dokunmatik: ilk dokunuş önizler, aynı kareye ikinci dokunuş kurar
+      const k = `${cell.layer}${cell.c},${cell.r}`;
+      if (this.touchKey !== k) { this.touchKey = k; this.onMove(e); return; }
+      this.touchKey = null;
+    }
     if (this.selected && cell) {
       const r = place(this.s, this.selected, cell.layer, cell.c, cell.r, this.rot);
       if (r.ok) {

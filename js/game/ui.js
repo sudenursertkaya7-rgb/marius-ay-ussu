@@ -3,7 +3,7 @@
 // olay şeridi, önizleme kutusu, yapı kartı, gün sonu ve bitiş raporu.
 // ============================================================
 import { GAME, NEED, STRUCTURES, BY_ID, CATS, REQUIRED } from './data.js';
-import { canPlace, countOf, buildPlan, upcomingEvents, score, stockCap } from './engine.js';
+import { canPlace, countOf, buildPlan, upcomingEvents, score, stockCap, nextHint } from './engine.js';
 
 const $ = id => document.getElementById(id);
 const fmt = (n, d = 0) => Number(n).toLocaleString('tr-TR', { maximumFractionDigits: d, minimumFractionDigits: d });
@@ -86,6 +86,20 @@ export function renderHud(s, ev) {
     ${e.kalan === 0 ? 'Bugün' : `${e.kalan} gün sonra`}: <b>${esc(e.ad)}</b></span>`).join('');
   $('events').hidden = !up.length;
   $('end-day').disabled = s.over;
+
+  // Döküm listeleri (açık olanlar her yenilemede güncellenir)
+  for (const k of ['o2', 'su', 'gida', 'guc']) {
+    const el = $(`g-${k}-br`), u = k === 'guc' ? 'kW' : 'kg/gün', list = ev.br[k];
+    const sum = list.reduce((a, b) => a + b.v, 0);
+    el.innerHTML = list.map(r => `<li><span>${esc(r.ad)}</span><b class="${r.v >= 0 ? 'up' : 'down'}">${sgn(r.v)} ${u}</b></li>`).join('') +
+      `<li class="top"><span>Net</span><b class="${sum >= 0 ? 'up' : 'down'}">${sgn(sum)} ${u}</b></li>`;
+  }
+  // Mevcut hedef
+  const h = nextHint(s, ev);
+  $('hint').innerHTML = h ? `<b>Sıradaki adım:</b> ${esc(h)}` : '';
+  // Telefon özet çubuğu
+  const lowest = ['o2', 'su', 'gida'].map(k => ({ k, d: ev.rates[k] < 0 ? s.stock[k] / -ev.rates[k] : 99 })).sort((a, b) => a.d - b.d)[0];
+  $('m-hud').innerHTML = `Gün <b>${s.day}/${GAME.days}</b> · Başarı <b>%${fmt(sc.total)}</b><br>${{ o2: 'O₂', su: 'Su', gida: 'Gıda' }[lowest.k]} ${lowest.d >= 99 ? 'yetiyor' : fmt(lowest.d, 1) + ' gün'}`;
 }
 
 // ---------- Önizleme kutusu (fare imlecinin yanında)
@@ -100,7 +114,7 @@ export function renderPreview(pv, v, id, x, y) {
     <ul>${row('Oksijen', pv.d.o2, 'kg/gün')}${row('Su', pv.d.su, 'kg/gün')}${row('Gıda', pv.d.gida, 'kg/gün')}${row('Güç', pv.d.kw, 'kW')}${row('Moral', pv.d.moral, '/gün', 0)}${row('Başarı', pv.d.puan, 'puan')}</ul>
     ${pv.ok ? '' : `<p class="down">⚠ ${esc(pv.why)}</p>`}
     ${pv.adj.length ? `<p class="small">Komşuluk: ${pv.adj.map(esc).join(', ')}</p>` : ''}
-    <p class="small">Sol tık: kur · R: döndür · Sağ tık / Esc: vazgeç</p>`;
+    <p class="small">Kur: sol tık (dokunmatikte aynı kareye tekrar dokun) · R: döndür · Sağ tık / Esc: vazgeç</p>`;
 }
 
 // ---------- Yapı kartı (kurulu yapıya tıklayınca)
