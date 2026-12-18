@@ -4,6 +4,8 @@
 // ölçüler config.js'teki verilerden gelir.
 // ============================================================
 import { THREE } from './three-loader.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { SITE, MODULES, TERRAIN, ENERGY_OPTIONS, KAT_NAMES } from './config.js';
 import { earthDirection, sunDirection } from './sim.js';
 
@@ -33,7 +35,7 @@ const fbm = (x, z) => 0.55 * smoothNoise(x, z) + 0.3 * smoothNoise(x * 2.1, z * 
 
 // ---------- Dokular (tuvalde üretilir, dosya gerekmez)
 function regolithTexture() {
-  const N = 256, c = document.createElement('canvas');
+  const N = 512, c = document.createElement('canvas');
   c.width = c.height = N;
   const ctx = c.getContext('2d'), img = ctx.createImageData(N, N);
   for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
@@ -44,7 +46,7 @@ function regolithTexture() {
       const c2 = fbm(fx * f, (fy - 1) * f), d = fbm((fx - 1) * f, (fy - 1) * f);
       return (a * (1 - fx) + b * fx) * (1 - fy) + (c2 * (1 - fx) + d * fx) * fy;
     };
-    let v = 0.62 + 0.3 * (n(8) - 0.5) + 0.18 * (n(32) - 0.5);
+    let v = 0.62 + 0.3 * (n(8) - 0.5) + 0.16 * (n(32) - 0.5) + 0.08 * (n(96) - 0.5);
     if (hash(x, y * 7.3) > 0.985) v += 0.18;          // parlak taneler
     else if (hash(x * 3.1, y) > 0.985) v -= 0.15;     // koyu taneler
     const g = Math.max(0, Math.min(255, v * 255));
@@ -55,7 +57,7 @@ function regolithTexture() {
   const t = new THREE.CanvasTexture(c);
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
   t.colorSpace = THREE.SRGBColorSpace;
-  t.anisotropy = 4;
+  t.anisotropy = 8;
   return t;
 }
 let REGO_TEX = null;
@@ -137,7 +139,7 @@ async function heightFromImage(url) {
 
 function buildTerrain(heightFn) {
   // Halka biçimli yüzey: ortası çukur ağzı kadar boş; merkeze yakın daha sık.
-  const SEG_A = 200, SEG_R = 110;
+  const SEG_A = 360, SEG_R = 200;
   const pos = [], uv = [], col = [], idx = [];
   for (let j = 0; j <= SEG_R; j++) {
     const t = j / SEG_R;
@@ -253,23 +255,24 @@ function buildPit() {
   const wallMat = regolith(0x8a857e, { side: THREE.BackSide, repeat: [1, 1], vertexColors: true });
 
   // Ağız: yüzeyden tavanın altına (25 m kaya)
-  const neck = new THREE.Mesh(wallGeometry(neckR, 0, -ROOF, 160, 16), wallMat);
+  const neck = new THREE.Mesh(wallGeometry(neckR, 0, -ROOF, 256, 28), wallMat);
   // Çıkıntının alt yüzü (tavan): pürüzlü
   const ceil = new THREE.Mesh(annulusGeometry(a => neckR(a, -ROOF), a => caveR(a, -ROOF),
-    (x, z, t) => -ROOF + 1.6 * Math.sin(Math.PI * t) * (fbm(x / 6, z / 6) - 0.3), 160, 12, false),
+    (x, z, t) => -ROOF + 1.6 * Math.sin(Math.PI * t) * (fbm(x / 6, z / 6) - 0.3), 256, 20, false),
     regolith(0x6c6862, { side: THREE.DoubleSide }));
   // Boşluğun duvarı
-  const cave = new THREE.Mesh(wallGeometry(caveR, -ROOF, -DEPTH, 160, 30), wallMat);
+  const cave = new THREE.Mesh(wallGeometry(caveR, -ROOF, -DEPTH, 256, 56), wallMat);
   // Taban (kaya bloklarıyla kaplı; LROC)
   const floor = new THREE.Mesh(annulusGeometry(() => 0, a => caveR(a, -DEPTH),
-    (x, z) => -DEPTH + 0.25 * fbm(x / 3, z / 3), 160, 16, true), regolith(0x8e8a83));
+    (x, z) => -DEPTH + 0.25 * fbm(x / 3, z / 3), 256, 28, true), regolith(0x8e8a83));
   floor.receiveShadow = true;
   for (const m of [neck, ceil, cave]) { m.receiveShadow = true; m.castShadow = true; }
   g.add(neck, ceil, cave, floor);
+  g.userData.floor = floor;
 
   // Kaya blokları: tavan çökmesinden kalan moloz, çoğu ağzın altında
   const rockMat = regolith(0x77736d);
-  const rockGeo = new THREE.DodecahedronGeometry(1, 0);
+  const rockGeo = new THREE.DodecahedronGeometry(1, 1);
   let placed = 0;
   for (let i = 0; placed < 110 && i < 600; i++) {
     const a = hash(i, 1) * TAU;
@@ -422,24 +425,26 @@ const CORRIDORS = (() => {
   return list;
 })();
 
-function stdMat(opts) { return new THREE.MeshStandardMaterial({ roughness: 0.6, metalness: 0.1, ...opts }); }
+// Modüllerin metal yüzeyleri için hafif yansıma ortamı (arazi etkilenmez)
+let ENV = null;
+function stdMat(opts) { return new THREE.MeshStandardMaterial({ roughness: 0.6, metalness: 0.1, envMap: ENV, envMapIntensity: 0.35, ...opts }); }
 
 function buildHab(m, mat) {
   const [w, h, d] = m.size;
   const r = h / 2, len = Math.max(0.1, Math.max(w, d) - h);
   const obj = new THREE.Group();
-  const body = new THREE.Mesh(new THREE.CapsuleGeometry(r, len, 8, 28), mat);
+  const body = new THREE.Mesh(new THREE.CapsuleGeometry(r, len, 16, 56), mat);
   obj.add(body);
   // Pencere şeritleri (gece içeriden yanar) ve bağlantı halkaları
   const winMat = stdMat({ color: 0x2a2a2a, emissive: 0xffc77a, emissiveIntensity: 1.2, roughness: 0.3 });
   const ringMat = stdMat({ color: 0x8c8f96, metalness: 0.6, roughness: 0.35 });
   for (const t of [-0.25, 0.25]) {
-    const win = new THREE.Mesh(new THREE.CylinderGeometry(r + 0.04, r + 0.04, 0.6, 28, 1, true), winMat);
+    const win = new THREE.Mesh(new THREE.CylinderGeometry(r + 0.04, r + 0.04, 0.6, 56, 1, true), winMat);
     win.position.y = t * len;
     obj.add(win);
   }
   for (const t of [-0.5, 0, 0.5]) {
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(r + 0.05, 0.18, 6, 28), ringMat);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(r + 0.05, 0.18, 10, 56), ringMat);
     ring.rotation.x = Math.PI / 2;
     ring.position.y = t * len;
     obj.add(ring);
@@ -548,7 +553,7 @@ function buildModule(m) {
     }
     obj.userData.trackers = trackers;
   } else if (m.shape === 'mound') {
-    obj = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 16, 0, TAU, 0, Math.PI / 2), regolith(0x9a968e));
+    obj = new THREE.Mesh(new THREE.SphereGeometry(1, 64, 24, 0, TAU, 0, Math.PI / 2), regolith(0x9a968e));
     obj.scale.set(w / 2, h, d / 2);
   } else if (m.shape === 'antenna') {
     obj = new THREE.Group();
@@ -570,7 +575,7 @@ function buildModule(m) {
     obj.userData.mirror = mirror;
   } else if (m.shape === 'dome') {
     obj = new THREE.Group();
-    const dome = new THREE.Mesh(new THREE.SphereGeometry(w / 2, 32, 16, 0, TAU, 0, Math.PI / 2),
+    const dome = new THREE.Mesh(new THREE.SphereGeometry(w / 2, 64, 32, 0, TAU, 0, Math.PI / 2),
       new THREE.MeshStandardMaterial({ color: 0xbfe8c4, transparent: true, opacity: 0.55, roughness: 0.15, emissive: 0x3f8a46, emissiveIntensity: 0.7, depthWrite: false }));
     dome.scale.y = h / (w / 2);
     const beds = new THREE.Mesh(new THREE.CylinderGeometry(w / 2 - 1, w / 2 - 1, 0.6, 32), stdMat({ color: 0x4f8f3a, emissive: 0x1c3a12 }));
@@ -603,13 +608,13 @@ function buildCorridors() {
   for (const [p, q] of CORRIDORS) {
     const a = new THREE.Vector3(p[0], CORRIDOR_Y, p[1]), b = new THREE.Vector3(q[0], CORRIDOR_Y, q[1]);
     const len = a.distanceTo(b);
-    const tube = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.1, len, 14, 1, true), mat);
+    const tube = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.1, len, 32, 1, true), mat);
     tube.position.copy(a).add(b).multiplyScalar(0.5);
     tube.quaternion.setFromUnitVectors(up, b.clone().sub(a).normalize());
     tube.castShadow = tube.receiveShadow = true;
     g.add(tube);
   }
-  const hub = new THREE.Mesh(new THREE.CylinderGeometry(2.4, 2.4, 3.6, 20), mat);
+  const hub = new THREE.Mesh(new THREE.CylinderGeometry(2.4, 2.4, 3.6, 48), mat);
   hub.position.set(HUB[0], -DEPTH + 1.8, HUB[1]);
   hub.castShadow = true;
   g.add(hub);
@@ -618,7 +623,7 @@ function buildCorridors() {
 
 // ---------- Gökyüzü
 function earthTexture() {
-  const W = 512, H = 256, c = document.createElement('canvas');
+  const W = 1024, H = 512, c = document.createElement('canvas');
   c.width = W; c.height = H;
   const ctx = c.getContext('2d'), img = ctx.createImageData(W, H);
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
@@ -686,7 +691,7 @@ function buildSky(scene) {
         #include <colorspace_fragment>
       }`,
   });
-  const earth = new THREE.Mesh(new THREE.SphereGeometry(70, 48, 24), earthMat);
+  const earth = new THREE.Mesh(new THREE.SphereGeometry(70, 96, 48), earthMat);
   earth.position.set(e.x * 3500, e.y * 3500, e.z * 3500);
   earth.rotation.x = 0.41;                           // eksen eğikliği (görsel)
   scene.add(earth);
@@ -743,6 +748,8 @@ function buildRover() {
 export async function buildScene(renderer) {
   renderer.localClippingEnabled = true;
   REGO_TEX = regolithTexture();
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  ENV = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x000000);
 
@@ -752,8 +759,9 @@ export async function buildScene(renderer) {
     catch (e) { console.warn('Yükseklik haritası yüklenemedi, yaklaşık arazi kullanılıyor.', e); }
   }
 
-  scene.add(buildTerrain(heightFn));
-  scene.add(buildPit());
+  const terrain = buildTerrain(heightFn);
+  const pit = buildPit();
+  scene.add(terrain, pit);
   const section = buildSection(heightFn);
   scene.add(section);
 
@@ -766,7 +774,8 @@ export async function buildScene(renderer) {
     byId[m.id] = obj;
   }
   scene.add(modules);
-  scene.add(buildCorridors());
+  const corridors = buildCorridors();
+  scene.add(corridors);
 
   // Hava kilidinden asansöre köprü
   const shaftTop = new THREE.Mesh(new THREE.BoxGeometry(8, 0.5, 3), stdMat({ color: 0x9a9da3, metalness: 0.4 }));
@@ -830,7 +839,59 @@ export async function buildScene(renderer) {
   const rover = buildRover();
   scene.add(rover);
 
-  return { scene, sunLight, earthLight, sky, modules, byId, astro, rover, habLights, section, beam, heightFn, showLight, showDir };
+  const world = { scene, sunLight, earthLight, sky, modules, byId, astro, rover, habLights, section, beam, heightFn, showLight, showDir,
+    terrain, pitFloor: pit.userData.floor, corridors, shaftTop };
+  loadTripoModels(world);   // beklemeden: modeller geldikçe yerine oturur
+  return world;
+}
+
+// ---------- Tripo modelleri: varliklar/manifest.json içindeki her kimlik için
+// varliklar/<kimlik>.glb modülün basit şeklinin yerine geçer.
+// Manifest yoksa (henüz model üretilmediyse) sessizce basit şekiller kalır.
+const CENTERED = new Set(['hab', 'box', 'shaft']);   // kökeni ortada olan şekiller
+async function loadTripoModels(world) {
+  let ids;
+  try {
+    const r = await fetch('varliklar/manifest.json', { cache: 'no-cache' });
+    if (!r.ok) return;
+    ids = (await r.json()).modeller || [];
+  } catch (e) { return; }
+  const loader = new GLTFLoader();
+  for (const id of ids) {
+    const holder = world.byId[id];
+    if (!holder) continue;
+    const inner = holder.userData.inner;
+    // Hareketli parçası olanlar (paneller, asansör, ayna) kodla çizilmiş hâliyle kalır
+    if (inner.userData.trackers || inner.userData.car || inner.userData.mirror) continue;
+    try {
+      const gltf = await loader.loadAsync(`varliklar/${id}.glb`);
+      fitModel(gltf.scene, holder.userData.module);
+      gltf.scene.traverse(o => {
+        if (o.isMesh) {
+          o.castShadow = o.receiveShadow = true;
+          o.userData.module = holder.userData.module;
+          if (o.material && 'envMap' in o.material) { o.material.envMap = ENV; o.material.envMapIntensity = 0.5; }
+        }
+      });
+      inner.visible = false;
+      holder.add(gltf.scene);
+      holder.userData.tripo = gltf.scene;
+    } catch (e) { console.warn(`Model yüklenemedi: varliklar/${id}.glb`, e); }
+  }
+}
+
+// Modeli modülün ölçülerine sığdır: en uzun yatay kenar ve yükseklik oranı korunur
+function fitModel(obj, m) {
+  const [w, h, d] = m.size;
+  const box = new THREE.Box3().setFromObject(obj), size = box.getSize(new THREE.Vector3());
+  // Model uzun ekseni modülün uzun ekseniyle hizalı olsun
+  if ((size.x >= size.z) !== (w >= d)) { obj.rotation.y = Math.PI / 2; box.setFromObject(obj); box.getSize(size); }
+  const k = Math.min(Math.max(w, d) / Math.max(size.x, size.z), h * 1.6 / size.y);
+  obj.scale.multiplyScalar(k);
+  box.setFromObject(obj);
+  const c = box.getCenter(new THREE.Vector3());
+  obj.position.x -= c.x; obj.position.z -= c.z;
+  obj.position.y += (CENTERED.has(m.shape) ? -h / 2 : 0) - box.min.y;
 }
 
 export function setCutaway(world, on) {
@@ -892,7 +953,7 @@ export function updateScene(world, state, t, dt) {
   const full = (1 - (sd.x * ed.x + sd.y * ed.y + sd.z * ed.z)) / 2;
   sky.earth.material.uniforms.sunDir.value.copy(dir);
   sky.earth.rotation.y = state.hours / 24 * TAU;     // Dünya 24 saatte bir döner
-  earthLight.intensity = 0.55 * full * (1 - rise);
+  earthLight.intensity = 0.55 * full * (1 - rise) * (world.nightBoost || 1);   // oyunda gece biraz daha aydınlık
   world.habLights.children.forEach(l => { l.intensity = state.blackout ? 15 : 300; });
 
   for (const obj of world.modules.children) {
@@ -909,7 +970,7 @@ export function updateScene(world, state, t, dt) {
       const toT = gh.clone().sub(mp).normalize();
       const n = dir.clone().add(toT).normalize();
       inner.userData.mirror.quaternion.copy(_q.setFromUnitVectors(_up, n));
-      const on = state.isDay && state.sunElevDeg > 3;
+      const on = state.isDay && state.sunElevDeg > 3 && !world.gameMode;
       world.beam.visible = on;
       if (on) {
         const len = gh.distanceTo(mp);
@@ -935,3 +996,6 @@ export function updateScene(world, state, t, dt) {
 }
 
 export { FLOOR_Y };
+// Oyun görünümü (js/game/view.js) için yapı çizim yardımcıları
+export { buildHab, buildReactor, buildTanks, stdMat, regolith, textSprite, fitModel, ENV_GETTER as envMap };
+function ENV_GETTER() { return ENV; }
