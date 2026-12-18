@@ -1,0 +1,122 @@
+{
+  "_aciklama": "Yarışmanın zorunlu 24 yapısı + 4 astronot + ek güneş tarlası için Tripo promptları. Kimlikler js/game/data.js → STRUCTURES içindeki id değerleridir; üretilen dosya varliklar/<kimlik>.glb olur ve oyunda o yapının yerine geçer. Kalıp: tek yapı, izometrik, mat beyaz-gri metal, işlevini gösteren 3-4 ayrıntı, düz açık gri arka plan; insan, yazı, logo, bayrak yok. Bir yapıyı atlamak için 'atla': true yazın.",
+  "ortak_son": "isometric view, matte white-grey metal with subtle panel seams, realistic NASA-style lunar surface hardware, sits on a flat square base, plain light grey background, no people, no text, no logos, no flags",
+  "moduller": {
+    "reaktor": {
+      "ad": "Reaktör",
+      "prompt": "A single compact fission surface power reactor for the Moon, cylindrical core vessel with a conical top, six large vertical white heat radiator fins around it, low curved regolith berm wall behind it"
+    },
+    "batarya": {
+      "ad": "Batarya",
+      "prompt": "A single energy storage bunker for a lunar base, low dome covered with packed grey regolith, battery racks visible through an open service hatch, cooling vents, thick cables"
+    },
+    "role": {
+      "ad": "Elektrik rölesi",
+      "prompt": "A single power relay pole for a lunar base, short metal mast with an electrical junction box, insulated cables hanging to the ground, small status light"
+    },
+    "menzil": {
+      "ad": "Menzil genişletici",
+      "prompt": "A single range extender tower for a lunar base, tall lattice mast with a ring-shaped antenna on top and a power converter box at the base"
+    },
+    "yasam": {
+      "ad": "Yaşam desteği",
+      "prompt": "A single horizontal cylindrical life support module for a lunar base, external pipes and valves, two spherical gas tanks mounted on top, a folded radiator panel, docking ring at one end"
+    },
+    "uyku": {
+      "ad": "Uyku alanı",
+      "prompt": "A single horizontal cylindrical crew sleeping quarters module for a lunar base, row of small round windows, quiet padded hull with soft fabric layers, docking ring hatches at both ends, support legs"
+    },
+    "mutfak": {
+      "ad": "Mutfak ve gıda deposu",
+      "prompt": "A single horizontal cylindrical galley and food storage module for a lunar base, one wide window, external food storage lockers along the side, docking ring, support legs"
+    },
+    "hijyen": {
+      "ad": "Hijyen ve egzersiz",
+      "prompt": "A single horizontal cylindrical hygiene and exercise module for a lunar base, water tanks on the roof, vent grilles, small round window, docking ring, support legs"
+    },
+    "sera": {
+      "ad": "Sera",
+      "prompt": "A single lunar greenhouse dome, transparent glass geodesic dome on a metal ring base, rows of green plants on shelves inside, LED grow light bars, a small water tank beside it"
+    },
+    "revir": {
+      "ad": "Revir",
+      "prompt": "A single compact horizontal cylindrical medical bay module for a lunar base, round window, hatch with a simple red cross shape, small antenna, docking ring, support legs"
+    },
+    "koridor": {
+      "ad": "Koridor",
+      "prompt": "A single short pressurized connecting tunnel segment for a lunar base, cylindrical walkway with ribbed hull and docking flanges at both ends, small support saddles"
+    },
+    "havakilidi": {
+      "ad": "Hava kilidi",
+      "prompt": "A single small airlock module for a lunar base, box shape with two heavy pressure hatches, suit ports on the outer wall, dust brushes and a small step platform"
+    },
+    "inis": {
+      "ad": "İniş alanı",
+      "prompt": "A single circular rocket landing pad for the Moon, sintered regolith slab with a yellow ring marking, low blast berm around the edge, four landing lights"
+    },
+    "garaj": {
+      "ad": "Rover garajı",
+      "prompt": "A single rover garage for a lunar base, arched shelter covered with packed regolith sandbags, wide open front door, charging station inside"
+    },
+    "park": {
+      "ad": "Araç park",
+      "prompt": "A single open vehicle parking and charging pad for a lunar base, flat paved square with painted bays, two charging posts with cables"
+    },
+    "yol": {
+      "ad": "Yol",
+      "prompt": "A single straight road segment for a lunar base, compacted grey regolith pavement tile with raised edges and small reflective markers"
+    },
+    "kargo": {
+      "ad": "Kargo deposu",
+      "prompt": "A single cargo storage yard for a lunar base, stacked white and blue cargo containers on a metal platform, small crane arm, spare parts crates"
+    },
+    "sivi": {
+      "ad": "Sıvı deposu",
+      "prompt": "A single liquid storage facility for a lunar base, three horizontal white pressure tanks on a frame, connecting pipes and valves, insulation wraps"
+    },
+    "sugeri": {
+      "ad": "Su geri kazanım",
+      "prompt": "A single horizontal cylindrical water recovery module for a lunar base, filter cartridges on the side, small tanks and pipes, docking ring, support legs"
+    },
+    "rafineri": {
+      "ad": "Su rafinerisi",
+      "prompt": "A single regolith water extraction plant for the Moon, hopper with conveyor belt, heated processing drum, condensation tanks, exhaust radiator"
+    },
+    "merkez": {
+      "ad": "Merkez yapı",
+      "prompt": "A single octagonal central hub and control module for a lunar base, docking ports on several sides, glass observation cupola on top, antennas"
+    },
+    "sogutma": {
+      "ad": "Soğutma",
+      "prompt": "A single heat rejection radiator array for a lunar base, row of tall white vertical radiator panels on a frame, coolant pipes and a pump box"
+    },
+    "siginak": {
+      "ad": "Radyasyon sığınağı",
+      "prompt": "A single solar storm shelter for a lunar base, short thick-walled cylinder with heavy shielding plates and water jacket, one small hatch, no windows"
+    },
+    "bilim": {
+      "ad": "Bilim istasyonu",
+      "prompt": "A single science station module for a lunar base, horizontal cylinder with an instrument mast, seismometer box on the ground, sample drawer and small telescope"
+    },
+    "gunes": {
+      "ad": "Güneş tarlası (ek)",
+      "prompt": "A single sun-tracking solar panel unit for the Moon, two large dark blue photovoltaic panels on a single-axis tracker, vertical mast with motor housing, cable box"
+    },
+    "astronot1": {
+      "ad": "Astronot 1",
+      "prompt": "A single astronaut in a white lunar surface spacesuit standing upright, gold reflective visor, life support backpack, blue shoulder stripe, neutral pose, full body"
+    },
+    "astronot2": {
+      "ad": "Astronot 2",
+      "prompt": "A single astronaut in a white lunar surface spacesuit holding a geology hammer and sample bag, gold visor, backpack, red shoulder stripe, full body"
+    },
+    "astronot3": {
+      "ad": "Astronot 3",
+      "prompt": "A single astronaut in a white lunar surface spacesuit carrying a tablet, gold visor, backpack, green shoulder stripe, slight walking pose, full body"
+    },
+    "astronot4": {
+      "ad": "Astronot 4",
+      "prompt": "A single astronaut in a white lunar surface spacesuit with a toolbelt and wrench, gold visor, backpack, yellow shoulder stripe, kneeling pose, full body"
+    }
+  }
+}
