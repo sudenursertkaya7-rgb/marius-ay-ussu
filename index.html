@@ -44,13 +44,35 @@
   </header>
 
   <aside id="palette" class="oyun-only">
-    <h2>Yapılar</h2>
+    <h2>Yapılar <button id="help" class="mini" title="Nasıl oynanır?">?</button></h2>
+    <div id="hint" class="hint"></div>
     <p class="small">Seç, ızgaraya tıkla. Mor kareler kaya tavanın altı: radyasyondan korunaklı. <span class="rozet nasa">NASA</span> resmî kaynak · <span class="rozet oyun">Oyun</span> oyun kuralı</p>
     <div id="palette-list"></div>
+    <p class="small"><a href="inceleme.html" style="color:var(--accent)">3D modelleri yakından incele →</a></p>
   </aside>
   <div id="events" class="oyun-only" hidden></div>
   <div id="preview" hidden></div>
   <div id="toast" hidden></div>
+  <div id="intro" hidden>
+    <div class="report-box intro-box">
+      <p class="etiket">Milli Ay Üssü · Marius Hills çukuru</p>
+      <h2>Kaya tavanın altında 10 gün</h2>
+      <p>Dört kişilik mürettebat, Ay'da keşfedilen ilk çukura indi: 65 m çaplı, 90 m derin, üstünü 25 m kaya örten bir lav boşluğu. Görevin, 10 günde zorunlu 24 yapıyı kurup herkesi hayatta tutmak.</p>
+      <ol>
+        <li><b>Yapı seç, kareye tıkla.</b> Yeşil kare kurulabilir; yanında oksijen, su, gıda ve güce etkisi görünür. Sağ tık ya da Esc vazgeçer, R döndürür.</li>
+        <li><b>İki kat var:</b> yüzey ve çukur tabanı, asansörle bağlı. Mor kareler kaya tavanın altı: güneş patlamasından korunaklı.</li>
+        <li><b>Bağla ve besle:</b> basınçlı modül koridor ya da hava kilidine değmezse gri kalır; güç isteyenler reaktör ya da röle menzilinde olmalı.</li>
+        <li><b>Günü bitir:</b> inşaat ilerler (günde 2 ekip × 24 saat), kaynaklar hesaplanır, olaylar gelir. Oksijen, su ya da gıda biterse görev biter.</li>
+      </ol>
+      <p class="small">Sayılarda <span class="rozet nasa">NASA</span> resmî kaynaktan, <span class="rozet oyun">Oyun</span> takımın oyun kuralı. Hedef: %80.</p>
+      <button id="intro-start" class="ana">Göreve başla</button>
+    </div>
+  </div>
+  <nav id="mobile-tabs" class="oyun-only">
+    <button data-sheet="palette">Yapılar</button>
+    <div id="m-hud"></div>
+    <button data-sheet="panel">Durum</button>
+  </nav>
   <div id="report" hidden>
     <div class="report-box">
       <h2 id="report-title"></h2>
@@ -71,16 +93,16 @@
     </section>
     <section class="oyun-only">
       <h2>Yaşam</h2>
-      <div id="g-o2-row"><p class="row"><span>Oksijen</span><b id="g-o2"></b></p><div class="bar"><div id="g-o2-bar" class="fill"></div></div><p class="row small"><span id="g-o2-need"></span><span id="g-o2-days"></span></p></div>
-      <div id="g-su-row"><p class="row"><span>Su</span><b id="g-su"></b></p><div class="bar"><div id="g-su-bar" class="fill"></div></div><p class="row small"><span id="g-su-need"></span><span id="g-su-days"></span></p></div>
-      <div id="g-gida-row"><p class="row"><span>Gıda</span><b id="g-gida"></b></p><div class="bar"><div id="g-gida-bar" class="fill"></div></div><p class="row small"><span id="g-gida-need"></span><span id="g-gida-days"></span></p></div>
+      <div id="g-o2-row" class="tikla" data-br="o2" title="Tıkla: üretim / tüketim dökümü"><p class="row"><span>Oksijen</span><b id="g-o2"></b></p><div class="bar"><div id="g-o2-bar" class="fill"></div></div><p class="row small"><span id="g-o2-need"></span><span id="g-o2-days"></span></p><ul class="dokum" id="g-o2-br" hidden></ul></div>
+      <div id="g-su-row" class="tikla" data-br="su" title="Tıkla: üretim / tüketim dökümü"><p class="row"><span>Su</span><b id="g-su"></b></p><div class="bar"><div id="g-su-bar" class="fill"></div></div><p class="row small"><span id="g-su-need"></span><span id="g-su-days"></span></p><ul class="dokum" id="g-su-br" hidden></ul></div>
+      <div id="g-gida-row" class="tikla" data-br="gida" title="Tıkla: üretim / tüketim dökümü"><p class="row"><span>Gıda</span><b id="g-gida"></b></p><div class="bar"><div id="g-gida-bar" class="fill"></div></div><p class="row small"><span id="g-gida-need"></span><span id="g-gida-days"></span></p><ul class="dokum" id="g-gida-br" hidden></ul></div>
       <p class="row"><span>Moral <span class="rozet oyun">Oyun</span></span><b id="g-moral"></b></p>
       <div class="bar"><div id="g-moral-bar" class="fill"></div></div>
       <p class="row small"><span>Uyku yeri ve hijyen moralı artırır</span><span id="g-moral-d"></span></p>
     </section>
     <section class="oyun-only">
       <h2>Enerji</h2>
-      <p class="row" id="g-power-row"><span>Üretim / tüketim</span><b id="g-power"></b></p>
+      <div class="tikla" data-br="guc" title="Tıkla: üretim / tüketim dökümü"><p class="row" id="g-power-row"><span>Üretim / tüketim</span><b id="g-power"></b></p><ul class="dokum" id="g-guc-br" hidden></ul></div>
       <p class="row"><span>Batarya</span><b id="g-batt"></b></p>
       <div class="bar"><div id="g-batt-bar" class="fill ok"></div></div>
       <p class="small" id="g-night"></p>

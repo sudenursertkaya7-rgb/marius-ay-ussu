@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Marius Hills Ay Üssü — Model inceleme</title>
+  <meta name="claude:search" content="Ay üssü oyununun 3D yapı modellerini tek tek inceleme sayfası. Soldaki listeden yapı seçilir, model sürükleyerek döndürülür ve tekerlekle yakınlaştırılır; Tripo modeli varsa o, yoksa basit şekil gösterilir. Koyu arka plan, gri regolit zemin. Model galerisi, 3D görüntüleyici.">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    body { overflow: hidden; }
+    #liste { position: fixed; left: 12px; top: 12px; bottom: 12px; width: 250px; overflow-y: auto; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 10px; z-index: 5; }
+    #liste h1 { font-size: 16px; margin: 2px 0 4px; }
+    #liste a { color: var(--accent); font-size: 13px; }
+    #liste button { display: flex; justify-content: space-between; align-items: center; width: 100%; margin: 3px 0; padding: 7px 9px; text-align: left; font-size: 13px; }
+    #liste button.sec { border-color: #6fa8dc; background: rgba(111,168,220,0.18); }
+    .durum { font-size: 11px; padding: 1px 5px; border-radius: 3px; }
+    .durum.var { background: #1d4d2c; color: #b6f0c6; } .durum.yok { background: #3a3a3a; color: #bbb; }
+    #kart { position: fixed; right: 12px; bottom: 12px; width: 320px; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; z-index: 5; }
+    #kart h2 { margin: 0 0 4px; font-size: 18px; }
+    #kart p { margin: 6px 0; font-size: 13.5px; }
+    #ust { position: fixed; right: 12px; top: 12px; z-index: 5; display: flex; gap: 6px; }
+    @media (max-width: 760px) { #liste { bottom: auto; height: 34vh; right: 12px; width: auto; } #kart { left: 12px; width: auto; } }
+  </style>
+</head>
+<body>
+  <canvas id="view"></canvas>
+  <aside id="liste">
+    <h1>Model inceleme</h1>
+    <p class="small">Sürükle: döndür · Tekerlek: yakınlaş · <a href="index.html">← Oyuna dön</a></p>
+    <p class="small" id="sayac"></p>
+    <div id="butonlar"></div>
+  </aside>
+  <div id="ust"><button id="donus" class="on">Otomatik dön</button><button id="tel">Tel kafes</button></div>
+  <div id="kart"><h2 id="k-ad"></h2><p id="k-meta" class="small"></p><p id="k-ne"></p><p id="k-tripo" class="small"></p></div>
+  <script type="importmap">
+    { "imports": { "three": "./vendor/three.module.js", "three/addons/": "./vendor/addons/" } }
+  </script>
+  <script type="module" src="js/inceleme.js"></script>
+</body>
+</html>

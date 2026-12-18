@@ -36,6 +36,8 @@ Milli Ay Üssü Hackathon'u (Aralık 2026) için tarayıcıda çalışan, NASA v
 4. **Günü bitir** ile gün ilerler: inşaatlar ilerler, kaynaklar hesaplanır, olaylar olur. 10 gün sonunda ya da bir kaynak biterse rapor çıkar.
 5. Hedef: zorunlu 24 yapıyı kurup mürettebatı (4 kişi) 10 gün yaşatmak; başarı yüzdesi %80.
 
+Telefonda alttaki **Yapılar** ve **Durum** sekmeleri menüyü ve göstergeleri açar; bir kareye ilk dokunuş önizler, ikinci dokunuş kurar. Göstergelerdeki oksijen, su, gıda ve güç satırına tıklayınca kalem kalem döküm açılır. Modelleri yakından görmek için: `inceleme.html`.
+
 Üstteki **Sergi** düğmesi, takımın tasarladığı sabit üssü (kesit, gece enerjisi karşılaştırması) gösterir.
 
 ## Neler var?
