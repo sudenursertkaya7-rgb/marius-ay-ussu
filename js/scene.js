@@ -744,12 +744,16 @@ function buildRover() {
   return g;
 }
 
+// Dokular ve yansıma ortamı (inceleme sayfası da kullanır)
+export function initAssets(renderer) {
+  if (!REGO_TEX) REGO_TEX = regolithTexture();
+  if (!ENV) { const pmrem = new THREE.PMREMGenerator(renderer); ENV = pmrem.fromScene(new RoomEnvironment(), 0.04).texture; }
+}
+
 // ---------- Kurulum
 export async function buildScene(renderer) {
   renderer.localClippingEnabled = true;
-  REGO_TEX = regolithTexture();
-  const pmrem = new THREE.PMREMGenerator(renderer);
-  ENV = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  initAssets(renderer);
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x000000);
 
