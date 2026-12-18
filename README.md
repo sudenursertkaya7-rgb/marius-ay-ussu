@@ -26,6 +26,17 @@ Milli Ay Üssü Hackathon'u (Aralık 2026) için tarayıcıda çalışan, NASA v
 - [Karar günlüğü](docs/karar-gunlugu.md)
 - [Sunum taslağı](docs/sunum-taslagi.md)
 - [Yol haritası durumu (fazlar)](docs/yol-haritasi-durum.md)
+- [Faz 2 karar kartları](docs/faz2-karar-kartlari.md)
+
+## Nasıl oynanır? (Oyun modu)
+
+1. Soldaki menüden bir yapı seç, ızgarada bir kareye tıkla. Kare yeşilse kurulabilir; yanında oksijen, su, gıda, güç ve başarıya etkisi görünür. **R** döndürür, **sağ tık / Esc** vazgeçer.
+2. İki ızgara var: **yüzey** ve **çukur tabanı** (asansörle bağlı). Mor kareler kaya tavanın altı: güneş patlamasından korunaklı.
+3. Basınçlı modüller koridor ya da hava kilidiyle bağlanmazsa **gri** olur ve çalışmaz. Güç gerektiren yapılar reaktör, güneş tarlası ya da röle menziline girmeli.
+4. **Günü bitir** ile gün ilerler: inşaatlar ilerler, kaynaklar hesaplanır, olaylar olur. 10 gün sonunda ya da bir kaynak biterse rapor çıkar.
+5. Hedef: zorunlu 24 yapıyı kurup mürettebatı (4 kişi) 10 gün yaşatmak; başarı yüzdesi %80.
+
+Üstteki **Sergi** düğmesi, takımın tasarladığı sabit üssü (kesit, gece enerjisi karşılaştırması) gösterir.
 
 ## Neler var?
 
@@ -41,6 +52,8 @@ Milli Ay Üssü Hackathon'u (Aralık 2026) için tarayıcıda çalışan, NASA v
 - Dünya'nın evresi ve geceleri "Dünya ışığı"
 - Yer çekimi gösterimi: 1,62 m/s² ile zıplayan astronot
 - İnternetsiz çalışır (Three.js `vendor/` içinde)
+- **Kalite seçici:** Normal / Yüksek / Ultra (2× çözünürlük); parıltı (bloom), kenar yumuşatma, 4K gölgeler
+- **Tripo 3D modelleri:** `varliklar/<kimlik>.glb` varsa modülün basit şeklinin yerine geçer
 
 ## Bilgisayarda çalıştırma
 
@@ -58,7 +71,7 @@ Tarayıcılar güvenlik nedeniyle modül dosyalarını çift tıklayarak (`file:
 
 ## Three.js
 
-Three.js 0.170.0 `vendor/three.module.js` içinde: simülasyon internetsiz çalışır (yedek demo şartı). Dosya yoksa jsDelivr'den yüklenir.
+Three.js 0.170.0 ve kullanılan eklentileri (parıltı efekti, GLB yükleyici) `vendor/` içinde: simülasyon internetsiz çalışır (yedek demo şartı). Sayfa yerel sunucuyla açılmalıdır (yukarıdaki A ya da B).
 
 ## GitHub Pages'e yükleme (teslim maddesi 1)
 
@@ -74,14 +87,32 @@ Ekipte biri Git kullanıyorsa [GitHub Desktop](https://desktop.github.com/) ile 
 | Yol | İçerik |
 | --- | --- |
 | `index.html`, `css/` | Sayfa ve görünüm |
-| `js/config.js` | **Tüm sayılar ve kaynakları** — ilk düzenlenecek dosya |
+| `js/game/data.js` | **Oyun kuralları ve sayıları** (24 yapı, ihtiyaçlar, olaylar, başarı formülü) |
+| `js/game/engine.js`, `view.js`, `ui.js`, `controller.js` | Oyun motoru, 3D ızgara, arayüz |
+| `js/config.js` | Sergi modunun sayıları ve kaynakları |
 | `js/sim.js` | Güneş, enerji, oksijen, uyarı hesapları |
 | `js/scene.js` | 3D arazi, çukur, kesit, modüller, gökyüzü |
 | `js/controls.js`, `js/dashboard.js`, `js/main.js` | Kamera, panel, ana döngü |
 | `data/` | NASA'dan indirilen veriler (yükseklik haritası talimatı) |
 | `tools/dem_to_png.py` | GeoTIFF yükseklik haritasını 16 bit PNG'ye çevirir |
+| `tools/tripo-uret.mjs`, `tools/tripo-promptlar.json` | Tripo ile modül modellerini üretir |
+| `varliklar/` | Tripo'dan gelen GLB modeller ve üretim kaydı |
 | `vendor/` | Three.js (internetsiz çalışma için) |
 | `docs/` | Teslim belgeleri: veri belgesi, karar günlüğü, sunum taslağı, yol haritası durumu |
+
+## Tripo ile 3D modeller
+
+Modüllerin gerçek 3D modellerini Tripo AI ile üretmek için (bilgisayarınızda, Node.js 20+):
+
+```
+npx -y tripo-cli login --region ov      # bir kez; tarayıcıda kodu onaylayın
+node tools/tripo-uret.mjs liste           # hangi modül hazır
+node tools/tripo-uret.mjs plan            # tahmini kredi (kredi harcamaz)
+node tools/tripo-uret.mjs uret            # onay ister, modülleri sırayla üretir
+node tools/tripo-uret.mjs uret sera       # yalnızca bir yapı
+```
+
+Promptlar `tools/tripo-promptlar.json` içinde: yarışmanın 24 yapısı, 4 astronot ve ek güneş tarlası (29 model). Üretilen modeller `varliklar/` klasörüne yazılır; sayfa yenilenince oyunda o yapının basit şeklinin yerine geçer. Var olan model yeniden üretilmez (önce dosyayı silin). Kayıt: `varliklar/uretim-kaydi.md`.
 
 ## Kontroller
 

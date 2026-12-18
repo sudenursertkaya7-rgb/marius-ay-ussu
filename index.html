@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Marius Hills Ay Üssü — Simülasyon</title>
-  <meta name="claude:search" content="Tarayıcıda çalışan 3D Ay üssü simülasyonu: Marius Hills çukurunun içine kurulmuş dört katlı bir üs. Kullanıcı kamerayı döndürür, modüllere tıklar, zamanı hızlandırır ve enerji, batarya, oksijen panelini ve uyarıları izler. Siyah uzay, gri regolit, sağda koyu bir kontrol paneli. Ay kolonisi, uzay habitatı, hackathon projesi.">
+  <meta name="claude:search" content="Tarayıcıda çalışan 3D Ay üssü kurma oyunu ve simülasyonu: Marius Hills çukurunda oyuncu 24 yapıyı yüzey ve çukur tabanı ızgaralarına yerleştirir, günleri bitirir, oksijen, su, gıda, enerji ve moral göstergelerini ve başarı yüzdesini izler. Ayrıca sabit üs tasarımını gösteren sergi modu var. Siyah uzay, gri regolit, sağda koyu panel. Ay kolonisi, şehir kurma oyunu, uzay habitatı, hackathon projesi.">
 
   <link rel="stylesheet" href="css/style.css">
 </head>
@@ -13,7 +13,7 @@
 
   <div id="loading">
     <p>Ay üssü yükleniyor…</p>
-    <p class="small" id="load-error" hidden>Three.js yüklenemedi. <code>vendor/three.module.js</code> dosyasını ekleyin ya da internete bağlanın (README.md).</p>
+    <p class="small" id="load-error" hidden>Three.js yüklenemedi. <code>vendor/</code> klasörünün eksiksiz olduğundan ve sayfanın yerel sunucuyla açıldığından emin olun (README.md).</p>
   </div>
 
   <header id="topbar">
@@ -21,6 +21,10 @@
       <strong>Marius Hills Ay Üssü</strong>
       <span class="small">14,09° K · 303,23° D · Oceanus Procellarum</span>
     </div>
+    <nav class="modes">
+      <button data-mode="oyun" class="on">Oyun</button>
+      <button data-mode="sergi">Sergi</button>
+    </nav>
     <nav class="views">
       <button data-view="yuzey">Yüzey</button>
       <button data-view="agiz">Çukur ağzı</button>
@@ -29,11 +33,66 @@
       <button data-view="reaktor" id="view-reactor" hidden>Reaktör</button>
       <label class="chk"><input type="checkbox" id="cut"> Kesit görünümü</label>
       <label class="chk"><input type="checkbox" id="labels" checked> Etiketler</label>
+      <label class="chk">Kalite
+        <select id="quality">
+          <option value="normal">Normal</option>
+          <option value="yuksek">Yüksek</option>
+          <option value="ultra">Ultra (2× çözünürlük)</option>
+        </select>
+      </label>
     </nav>
   </header>
 
+  <aside id="palette" class="oyun-only">
+    <h2>Yapılar</h2>
+    <p class="small">Seç, ızgaraya tıkla. Mor kareler kaya tavanın altı: radyasyondan korunaklı. <span class="rozet nasa">NASA</span> resmî kaynak · <span class="rozet oyun">Oyun</span> oyun kuralı</p>
+    <div id="palette-list"></div>
+  </aside>
+  <div id="events" class="oyun-only" hidden></div>
+  <div id="preview" hidden></div>
+  <div id="toast" hidden></div>
+  <div id="report" hidden>
+    <div class="report-box">
+      <h2 id="report-title"></h2>
+      <div id="report-body"></div>
+      <button id="restart" class="ana">Tekrar dene</button>
+    </div>
+  </div>
   <aside id="panel">
-    <section>
+    <section class="oyun-only">
+      <h2>Görev</h2>
+      <p id="g-day" class="gun"></p>
+      <p class="row"><span>Başarı</span><b id="g-score" class="buyuk"></b></p>
+      <div class="bar"><div id="g-score-bar" class="fill ok"></div></div>
+      <details><summary class="small">Puan dağılımı <span class="rozet oyun">Oyun</span></summary><ul id="g-parts" class="parts"></ul></details>
+      <p class="row"><span>Zorunlu yapılar</span><b id="g-yapi"></b></p>
+      <p class="row"><span>Bilim puanı</span><b id="g-bilim"></b></p>
+      <button id="end-day" class="ana">Günü bitir ▸</button>
+    </section>
+    <section class="oyun-only">
+      <h2>Yaşam</h2>
+      <div id="g-o2-row"><p class="row"><span>Oksijen</span><b id="g-o2"></b></p><div class="bar"><div id="g-o2-bar" class="fill"></div></div><p class="row small"><span id="g-o2-need"></span><span id="g-o2-days"></span></p></div>
+      <div id="g-su-row"><p class="row"><span>Su</span><b id="g-su"></b></p><div class="bar"><div id="g-su-bar" class="fill"></div></div><p class="row small"><span id="g-su-need"></span><span id="g-su-days"></span></p></div>
+      <div id="g-gida-row"><p class="row"><span>Gıda</span><b id="g-gida"></b></p><div class="bar"><div id="g-gida-bar" class="fill"></div></div><p class="row small"><span id="g-gida-need"></span><span id="g-gida-days"></span></p></div>
+      <p class="row"><span>Moral <span class="rozet oyun">Oyun</span></span><b id="g-moral"></b></p>
+      <div class="bar"><div id="g-moral-bar" class="fill"></div></div>
+      <p class="row small"><span>Uyku yeri ve hijyen moralı artırır</span><span id="g-moral-d"></span></p>
+    </section>
+    <section class="oyun-only">
+      <h2>Enerji</h2>
+      <p class="row" id="g-power-row"><span>Üretim / tüketim</span><b id="g-power"></b></p>
+      <p class="row"><span>Batarya</span><b id="g-batt"></b></p>
+      <div class="bar"><div id="g-batt-bar" class="fill ok"></div></div>
+      <p class="small" id="g-night"></p>
+      <p class="small" id="g-cool"></p>
+      <p class="small">Reaktör 40 kWe <span class="rozet nasa">NASA</span> · Güneş 20 kW, batarya 3.000 kWh <span class="rozet oyun">Oyun</span></p>
+    </section>
+    <section class="oyun-only">
+      <h2>İnşaat</h2>
+      <p class="small" id="g-hours"></p>
+      <ul id="g-queue" class="queue"></ul>
+    </section>
+    <section class="sergi-only">
       <h2>Zaman</h2>
       <p id="d-time"></p>
       <p><span id="d-phase" class="phase"></span> <span class="small" id="d-switch"></span></p>
@@ -46,7 +105,7 @@
       </div>
     </section>
 
-    <section>
+    <section class="sergi-only">
       <h2>Enerji</h2>
       <label class="field">Gece enerjisi
         <select id="energy-opt"></select>
@@ -64,7 +123,7 @@
       <label class="chk"><input type="checkbox" id="eco"> Gece tasarruf modu</label>
     </section>
 
-    <section>
+    <section class="sergi-only">
       <h2>Karşılaştırma · 1 yıl</h2>
       <p class="small">Şu anki güneş tarlası ve tasarruf ayarıyla her seçenek 365 gün denenir.</p>
       <table id="compare">
@@ -73,7 +132,7 @@
       </table>
     </section>
 
-    <section>
+    <section class="sergi-only">
       <h2>Yaşam destek</h2>
       <p class="row"><span>Oksijen deposu</span><b id="d-o2"></b></p>
       <div class="bar"><div id="b-o2" class="fill"></div></div>
@@ -82,12 +141,12 @@
       <p class="row"><span>Yüzey sıcaklığı</span><b id="d-tout"></b></p>
     </section>
 
-    <section>
+    <section class="sergi-only">
       <h2>Uyarılar</h2>
       <ul id="alerts"></ul>
     </section>
 
-    <section>
+    <section class="sergi-only">
       <h2>Yer çekimi</h2>
       <p class="small" id="jump-note"></p>
       <button id="jump">Astronotu zıplat (boşluk)</button>
@@ -112,6 +171,9 @@
     setTimeout(() => {
       if (!document.getElementById('loading').hidden) document.getElementById('load-error').hidden = false;
     }, 15000);
+  </script>
+  <script type="importmap">
+    { "imports": { "three": "./vendor/three.module.js", "three/addons/": "./vendor/addons/" } }
   </script>
   <script type="module" src="js/main.js"></script>
 </body>
